@@ -44,52 +44,12 @@ export default function MemoApp() {
     setContent(newMemo.content);
   };
 
-  const saveMemo = () => {
-    if (!currentMemoId) return;
-
-    setMemos(
-      memos.map((memo) =>
-        memo.id === currentMemoId
-          ? { ...memo, title, content, updatedAt: new Date().toISOString() }
-          : memo,
-      ),
-    );
-    alert("저장되었습니다!");
-  };
-
-  const deleteMemo = () => {
-    if (!currentMemoId) return;
-
-    if (confirm("정말 삭제하시겠습니까?")) {
-      const newMemos = memos.filter((memo) => memo.id !== currentMemoId);
-      setMemos(newMemos);
-
-      if (newMemos.length > 0) {
-        setCurrentMemoId(newMemos[0].id);
-        setTitle(newMemos[0].title);
-        setContent(newMemos[0].content);
-      } else {
-        setCurrentMemoId(null);
-        setTitle("");
-        setContent("");
-      }
-    }
-  };
-
-  const selectMemo = (memo) => {
-    setCurrentMemoId(memo.id);
-    setTitle(memo.title);
-    setContent(memo.content);
-  };
-
   const summarizeWithAI = async () => {
     if (!content) {
-      alert("메모 내용을 입력해주세요!");
       return;
     }
 
     if (content.length < 50) {
-      alert("요약하기에는 너무 짧은 메모입니다! (최소 50자)");
       return;
     }
 
@@ -127,6 +87,50 @@ export default function MemoApp() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const saveMemo = async () => {
+    if (!currentMemoId) return;
+
+    setMemos(
+      memos.map((memo) =>
+        memo.id === currentMemoId
+          ? { ...memo, title, content, updatedAt: new Date().toISOString() }
+          : memo,
+      ),
+    );
+
+    if (content && content.length >= 50) {
+      await summarizeWithAI();
+      alert("요약도 가뿐히 해버리기");
+    } else {
+      alert("저장띠");
+    }
+  };
+
+  const deleteMemo = () => {
+    if (!currentMemoId) return;
+
+    if (confirm("정말 삭제하시겠습니까?")) {
+      const newMemos = memos.filter((memo) => memo.id !== currentMemoId);
+      setMemos(newMemos);
+
+      if (newMemos.length > 0) {
+        setCurrentMemoId(newMemos[0].id);
+        setTitle(newMemos[0].title);
+        setContent(newMemos[0].content);
+      } else {
+        setCurrentMemoId(null);
+        setTitle("");
+        setContent("");
+      }
+    }
+  };
+
+  const selectMemo = (memo) => {
+    setCurrentMemoId(memo.id);
+    setTitle(memo.title);
+    setContent(memo.content);
   };
 
   const filteredMemos = memos.filter(
@@ -192,21 +196,19 @@ export default function MemoApp() {
                 onChange={(e) => setContent(e.target.value)}
               />
               <div className="editor-buttons">
-                <button className="btn-primary" onClick={saveMemo}>
-                  저장
+                <button
+                  className="btn-primary"
+                  onClick={saveMemo}
+                  disabled={isLoading}
+                >
+                  {isLoading
+                    ? "저장 및 요약 중..."
+                    : "저장(50자 이상은 자동요약 가능)"}
                 </button>
                 <button className="btn-danger" onClick={deleteMemo}>
                   삭제
                 </button>
-                <button
-                  className="btn-ai"
-                  onClick={summarizeWithAI}
-                  disabled={isLoading}
-                >
-                  {isLoading ? "요약 중..." : "AI 요약"}
-                </button>
               </div>
-
               {summary && (
                 <div className="ai-summary">
                   <h3>AI 요약</h3>
